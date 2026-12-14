@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Dunwall arcane brass & void-cyan emblem (original clean-room geometric vector) -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#2A3444"
+        android:strokeWidth="2.2"
+        android:pathData="M54,22 A32,32 0 1,1 53.99,22 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#4EC5D4"
+        android:strokeWidth="3.2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M34,70 L54,28 L74,70 M41,56 L67,56" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#D4A359"
+        android:strokeWidth="3.6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M30,44 L54,78 L78,44 M54,24 L54,84" />
+    <path
+        android:fillColor="#D4A359"
+        android:pathData="M54,50 L58,54 L54,58 L50,54 Z" />
+</vector>
