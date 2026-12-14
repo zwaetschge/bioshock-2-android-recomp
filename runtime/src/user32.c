@@ -59,6 +59,7 @@ static tm_window *win_get(uint32_t h) {
 }
 
 void tm_user32_set_screen(int w, int h) { g_screen_w = w; g_screen_h = h; }
+void tm_user32_get_screen(int *w, int *h) { if (w) *w = g_screen_w; if (h) *h = g_screen_h; }
 /* Fill mode: the platform shows exactly one full-screen surface (Android), so a
  * top-level window always covers the screen - as if maximized without borders -
  * whatever size the game asks for. The game learns the size through WM_SIZE /

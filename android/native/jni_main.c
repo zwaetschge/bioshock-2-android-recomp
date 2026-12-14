@@ -92,6 +92,20 @@ static void *boot(void *arg) {
 }
 
 static void rumble_init(JNIEnv *env, jclass c);
+void tm_user32_set_screen(int w, int h);
+void tm_wsi_set_render_size(uint32_t w, uint32_t h);
+
+static int parse_res_env(const char *key, int *rw, int *rh) {
+    const char *er = getenv(key);
+    if (!er || !*er) return 0;
+    int tw = 0, th = 0;
+    if (sscanf(er, "%dx%d", &tw, &th) == 2 && tw >= 320 && th >= 240) {
+        if (rw) *rw = tw;
+        if (rh) *rh = th;
+        return 1;
+    }
+    return 0;
+}
 
 JNIEXPORT void JNICALL Java_ch_plum_bioshock2recomp_MainActivity_nativeStart(
     JNIEnv *env, jclass c, jstring exe, jstring game, jstring user, jstring temp) {
@@ -101,6 +115,13 @@ JNIEXPORT void JNICALL Java_ch_plum_bioshock2recomp_MainActivity_nativeStart(
         const char *u = (*env)->GetStringUTFChars(env, s[i], NULL);
         snprintf(g_paths[i], 1024, "%s", u);
         (*env)->ReleaseStringUTFChars(env, s[i], u);
+    }
+    {
+        int rw = 0, rh = 0;
+        if (parse_res_env("BS2_RES", &rw, &rh)) {
+            tm_user32_set_screen(rw, rh);
+            tm_wsi_set_render_size((uint32_t)rw, (uint32_t)rh);
+        }
     }
     char marker[1100], fb[1100];
     snprintf(marker, sizeof marker, "%s/.vk_boot_pending", g_paths[2]);
@@ -163,7 +184,6 @@ JNIEXPORT jstring JNICALL Java_ch_plum_bioshock2recomp_MainActivity_nativeLogTai
 /* ---- presentation target + input ---- */
 void *tm_wsi_set_window(ANativeWindow *window);
 uint32_t tm_gfx_present_count(void);
-void tm_user32_set_screen(int w, int h);
 void tm_user32_set_fill(int on);
 
 JNIEXPORT void JNICALL Java_ch_plum_bioshock2recomp_MainActivity_nativeSetSurface(JNIEnv *env, jclass c, jobject surface) {
@@ -171,10 +191,13 @@ JNIEXPORT void JNICALL Java_ch_plum_bioshock2recomp_MainActivity_nativeSetSurfac
     ANativeWindow *w = surface ? ANativeWindow_fromSurface(env, surface) : NULL;
     if (w) {
         int ww = ANativeWindow_getWidth(w), hh = ANativeWindow_getHeight(w);
-        ANativeWindow_setBuffersGeometry(w, ww, hh, WINDOW_FORMAT_RGBA_8888);
-        tm_user32_set_screen(ww, hh);
+        int rw = ww, rh = hh;
+        parse_res_env("BS2_RES", &rw, &rh);
+        ANativeWindow_setBuffersGeometry(w, rw, rh, WINDOW_FORMAT_RGBA_8888);
+        tm_user32_set_screen(rw, rh);
+        tm_wsi_set_render_size((uint32_t)rw, (uint32_t)rh);
         tm_user32_set_fill(1);
-        __android_log_print(ANDROID_LOG_INFO, "BioShock2Recomp", "surface %dx%d", ww, hh);
+        __android_log_print(ANDROID_LOG_INFO, "BioShock2Recomp", "surface %dx%d (render %dx%d)", ww, hh, rw, rh);
         int32_t (*set_rate)(ANativeWindow *, float, int8_t) =
             (int32_t (*)(ANativeWindow *, float, int8_t))dlsym(RTLD_DEFAULT, "ANativeWindow_setFrameRate");
         const char *hz = getenv("TM_REFRESH_HZ");

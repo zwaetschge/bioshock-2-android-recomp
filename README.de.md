@@ -20,6 +20,9 @@ Ein inoffizieller, zu 100 % sauberer (Clean-Room) Android-(`arm64-v8a`)-Recompil
 ## Hauptfunktionen
 
 - **Grafik (Direct3D 11 + DXGI 1.2 → Vulkan)**: Eigene 32-Bit-Guest-COM-Bridge (`IDXGIFactory2::CreateSwapChainForHwnd`, `IDXGISwapChain1`, `ID3D11Device`) über DXVK Native 1.9.2b (`d3d11.floatControls = False`, `d3d11.invariantPosition = True`, persistenter `DXVK_STATE_CACHE_PATH`, 3D-Textur-Staging, D3D9-Hardware-Caps-Probe).
+- **Dynamisches Display & Seitenverhältnisse (4:3 / 16:10 / 31:27 / 16:9 / Ultrawide)**:
+  - Kein festes 16:9 — skaliert `Nativ / 1080p / 900p / 720p / 540p` dynamisch auf das gewählte Seitenverhältnis (`Auto (Gerät) | 4:3 | 16:10 | 16:9 | Strecken`) inkl. voller 4:3-, 3:2-, 16:10- und 16:9-Modus-Enumeration in DXGI/D3D9/Win32.
+  - Verzerrungsfreies zentriertes Letterbox/Pillarbox auf schwarzem Hintergrund bei abweichendem Display-Format (ausser `Strecken`) inkl. 1:1-Touch-Mapping auf die aktive Spielfläche.
 - **On-Demand-Vulkan-Treiber (kein gebündeltes Turnip)**:
   - Keine Mesa-Turnip-Binary in `jniLibs/` eingebettet.
   - **Qualcomm Adreno 6xx/7xx/8xx**: 1-Klick-Downloader/Updater im Launcher lädt das aktuelle `DD-Turnip-Emu` (SHA-256-geprüft) von [Droid-Deck/Drivers](https://github.com/Droid-Deck/Drivers).
@@ -44,7 +47,7 @@ Ein inoffizieller, zu 100 % sauberer (Clean-Room) Android-(`arm64-v8a`)-Recompil
 
 ## Schnellstart (Lazy-JIT-APK)
 
-1. `BioShock2-Android-0.1.0-lazy.apk` auf einem `arm64-v8a`-Gerät (Android 10+) installieren.
+1. `BioShock2-Android-0.1.1-lazy.apk` auf einem `arm64-v8a`-Gerät (Android 10+) installieren.
 2. Launcher öffnen und den PC-Ordner von *BioShock 2 Remastered* (mit `Build/Final/Bioshock2HD.exe`, `ContentBaked/`, `ShaderCache/`) über **Ordner wählen** oder **ZIP wählen** importieren.
 3. *(Optional, Qualcomm Adreno 6xx/7xx/8xx)* Unter **Einstellungen → Vulkan-Treiber → DD-Turnip laden** den aktuellen Turnip-Treiber laden.
 4. **Spielen** antippen.
@@ -57,7 +60,7 @@ Ein inoffizieller, zu 100 % sauberer (Clean-Room) Android-(`arm64-v8a`)-Recompil
 
 ```bash
 ./build.sh --lazy
-# Ausgabe: out/BioShock2-Android-0.1.0-lazy.apk + out/SHA256SUMS.txt
+# Ausgabe: out/BioShock2-Android-0.1.1-lazy.apk + out/SHA256SUMS.txt
 ```
 
 ### 2. Self-Build AOT-APK (maximale CPU-Leistung)
@@ -67,7 +70,7 @@ Pfad zur eigenen, legal erworbenen PC-Installation von *BioShock 2 Remastered* �
 ```bash
 ./build.sh "/pfad/zu/BioShock 2 Remastered"
 # Kompiliert alle 5 Win32-Module per bs2-aot nach ARM64 und erzeugt:
-#   out/BioShock2-Android-0.1.0-aot.apk + out/SHA256SUMS.txt
+#   out/BioShock2-Android-0.1.1-aot.apk + out/SHA256SUMS.txt
 ```
 
 ---
